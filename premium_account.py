@@ -42,18 +42,19 @@ class PremiumAccount(BankAccount):
                 self._account_id,
                 message=f"Счет ***{self._account_id}. Дневной лимит переводов исчерпан.",
             )
-        if (self._balance - amount) < self.__overdraft_limit:
+
+        amount_with_fee = amount + self._withdrawal_fee
+        if (self._balance - amount_with_fee) < self.__overdraft_limit:
             raise errors.InsufficientFundsError(
                 self._balance,
                 amount,
-                message=f"Счет {self._account_id}. Запрошено {amount} {self._currency}, предел овердрафта может быть превышен.",
+                message=f"Счет {self._account_id}. Запрошено {amount} {self._currency}, комиссия {self._withdrawal_fee}, итоговая сумма {amount_with_fee}, предел овердрафта может быть превышен.",
             )
-        bank_interest = amount * self._withdrawal_fee
-        total = amount - bank_interest
-        self._daily_withdrawal_limit -= amount
-        self._balance -= amount
+        
+        self._daily_withdrawal_limit -= amount_with_fee
+        self._balance -= amount_with_fee
         print(
-            f"Счет {self._account_id} снято {total} {self._currency}. Коммисия банка составила: {bank_interest} {self._currency}. Баланс: {self._balance} {self._currency}"
+            f"Счет {self._account_id} снято {amount_with_fee} {self._currency}. Коммисия банка составила: {self._withdrawal_fee} {self._currency}. Баланс: {self._balance} {self._currency}"
         )
 
     def reset_daily_limits(self) -> None:
@@ -70,7 +71,7 @@ class PremiumAccount(BankAccount):
     def __str__(self) -> str:
         return (
             super().__str__()
-            + f"\n - Комиссия на операцию перевода: {self._withdrawal_fee} %"
+            + f"\n - Комиссия на операцию перевода: {self._withdrawal_fee} {self._currency}"
             f"\n - Дневной лимит пополнения: {self._daily_deposied_limit} {self._currency}"
             f"\n - Дневной лимит снятия: {self._daily_withdrawal_limit} {self._currency}"
             f"\n - Лимит овердрафта: {self.__overdraft_limit} {self._currency}"

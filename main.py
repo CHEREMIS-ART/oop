@@ -125,6 +125,10 @@ if __name__ == "__main__":
     masha_savings_account.deposit(250)
     masha_savings_account.withdraw(1150)
     masha_savings_account.deposit(2900)
+    try:
+        masha_savings_account.withdraw(5500)
+    except errors.InvalidOperationError as error:
+        print(error)
     masha_savings_account.freeze()
     try:
         masha_savings_account.apply_monthly_interest()
@@ -137,9 +141,9 @@ if __name__ == "__main__":
     print(masha_premium_account.get_account_info())
     masha_premium_account.withdraw(90_000)
     masha_premium_account.withdraw(20_000)
-    masha_premium_account.withdraw(90_000)
+    masha_premium_account.withdraw(89_000)
     try:
-        masha_premium_account.withdraw(1000)
+        masha_premium_account.withdraw(2000)
     except errors.InsufficientFundsError as error:
         print(str(error))
     masha_premium_account.deposit(200_000)
@@ -150,6 +154,7 @@ if __name__ == "__main__":
     owner_petr.verification_client()
     petr_ivest_account = InvestmentAccount(owner_petr, 50_000, Currency.RUB)
     print(petr_ivest_account)
+    petr_ivest_account.withdraw(5_000)
 
     stock1 = Stock(
         "YNDX", "Yandex", "RUB", 5000.0, 0.02, SectorType.INFORMATION_TECHNOLOGY
@@ -179,6 +184,10 @@ if __name__ == "__main__":
         print(f"Ошибка при покупке: {e}")
 
     print(petr_ivest_account)
+    growth_rates = {"stocks": 0.10, "bonds": 0.04, "etf": 0.07}
+    print(
+        f"Расчет доходности если: {growth_rates}: {petr_ivest_account.project_yearly_growth(growth_rates)}"
+    )
 
     try:
         petr_ivest_account.accrue_income(30)
